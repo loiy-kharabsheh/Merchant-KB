@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Merchant KB</title>
+  <meta name="description" content="Merchant KB — refined motion & layout" />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-fallback: #0e1518;
+      --bg: linear-gradient(180deg, #0b2230 0%, #0e1518 60%, #0b0b0b 100%);
+      --panel: #121518;
+      --muted: #9aa6b2;
+      --text: #e7eef6;
+
+      --cap-1: #f0e6d8;
+      --cap-2: #bfa48a;
+      --logo-bg: linear-gradient(135deg, var(--cap-1), var(--cap-2));
+      --logo-text: #000000;
+
+      --icon-border: rgba(255,255,255,0.06);
+      --shadow-strong: 0 20px 48px rgba(0,0,0,0.5);
+
+      --motion-duration: 0.26s;
+      --motion-duration-slow: 0.42s;
+      --motion-ease: cubic-bezier(.18,.88,.34,1);
+
+      --drawer-width: 720px;
+      --gap: 20px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Rubik",Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      background: var(--bg-fallback);
+      background-image: var(--bg);
+      color:var(--text);
+      font-size:14px;
+      line-height:1.5;
+      direction:ltr;
+      padding:22px;
+      overflow-x:hidden;
+    }
+
+    .content-wrap{ max-width:1200px; margin:0 auto; position:relative; z-index:93; }
+
+    .site-title {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      z-index:210;
+      font-size:20px;
+      font-weight:800;
+      color:var(--text);
+      padding: 6px 10px;
+      border-radius:8px;
+    }
+    .site-title svg{ width:24px; height:24px; fill:var(--logo-text); display:block; }
+    .site-title .site-name{ color:var(--text); font-weight:800; font-size:20px; line-height:1; }
+
+    p.lead{ display:none; }
+
+    .main-icons {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-50%);
+      display:flex;
+      gap:44px;
+      align-items:center;
+      justify-content:center;
+      z-index:94;
+      pointer-events:auto;
+      perspective: 1000px;
+    }
+
+    .main-item { display:flex; flex-direction:column; align-items:center; gap:10px; }
+
+    .main-icon {
+      width: 180px;
+      height: 180px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: var(--logo-bg);
+      color: var(--logo-text);
+      font-weight:900;
+      font-size:28px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.52);
+      border: 1px solid rgba(255,255,255,0.02);
+      cursor:pointer;
+      transform: translateZ(0);
+      transition:
+        transform var(--motion-duration) var(--motion-ease),
+        opacity calc(var(--motion-duration) * 0.9) var(--motion-ease),
+        box-shadow calc(var(--motion-duration) * 0.9) var(--motion-ease);
+      will-change: transform, opacity;
+    }
+    .main-icon[disabled] { opacity: 0.36; cursor: default; }
+    .main-icon:focus { outline: 3px solid rgba(191,164,138,0.12); outline-offset:6px; }
+    .main-label { color: var(--text); font-weight:700; font-size:15px; text-align:center; user-select:none; pointer-events:none; }
+
+    .main-icon:hover:not([disabled]) {
+      transform: translateY(-10px) scale(1.03) rotateX(2deg);
+      box-shadow: 0 40px 88px rgba(0,0,0,0.58);
+    }
+
+    .main-icons.collapsing .main-icon {
+      opacity:0;
+      transform: translateY(40px) scale(.94);
+      transition-duration: calc(var(--motion-duration) * 0.9);
+    }
+
+    .sub-panel {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%,-50%);
+      display:grid;
+      grid-auto-rows: min-content;
+      gap:18px;
+      align-items:center;
+      justify-items:center;
+      z-index:96;
+      pointer-events:auto;
+      background: transparent;
+      padding: 0;
+      opacity:0;
+      transition: opacity var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease);
+    }
+    .sub-panel.show {
+      opacity:1;
+      transform: translate(-50%,-50%);
+    }
+
+    .sub-item {
+      --tx: 0px;
+      --ty: 72px;
+      --s: 0.985;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      background: transparent;
+      border:0;
+      cursor:pointer;
+      padding:6px;
+      user-select:none;
+      opacity:0;
+      transform: translateX(var(--tx)) translateY(var(--ty)) scale(var(--s));
+      transition:
+        transform var(--motion-duration-slow) var(--motion-ease),
+        opacity var(--motion-duration) var(--motion-ease);
+      will-change: transform, opacity;
+    }
+
+    .sub-item .icon {
+      width:120px;
+      height:120px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: var(--logo-bg);
+      color: var(--logo-text);
+      font-weight:900;
+      font-size:18px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.44);
+      border:1px solid rgba(255,255,255,0.02);
+      transition: transform calc(var(--motion-duration) * 0.9) var(--motion-ease), box-shadow calc(var(--motion-duration) * 0.9) var(--motion-ease);
+    }
+    .sub-item .sub-label { color:var(--text); font-weight:700; font-size:13px; margin-top:10px; text-align:center; max-width:140px; }
+
+    .sub-item.show { --ty: 0px; --s: 1; opacity: 1; }
+
+    .sub-item:focus .icon, .sub-item:hover .icon {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 22px 48px rgba(0,0,0,0.5);
+    }
+
+    #subBackBtn {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 97;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.04);
+      color: var(--muted);
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      backdrop-filter: blur(6px);
+      transition: transform var(--motion-duration) var(--motion-ease), opacity var(--motion-duration) var(--motion-ease);
+      display: none;
+    }
+    #subBackBtn:active { transform: translateX(-50%) translateY(2px); }
+
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 90; opacity: 0; visibility: hidden; transition: opacity var(--motion-duration) var(--motion-ease), visibility var(--motion-duration) var(--motion-ease); pointer-events: none; }
+    .drawer-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+
+    .detail-drawer{
+      position:fixed; top:18px; bottom:18px; right:18px; width:var(--drawer-width);
+      background-image: var(--bg);
+      background-color: rgba(11,34,48,0.98);
+      border-radius:12px; padding:18px; border:1px solid rgba(255,255,255,0.02);
+      box-shadow: 0 28px 68px rgba(0,0,0,0.5); transform:translateX(8%); transition: transform var(--motion-duration) var(--motion-ease), opacity var(--motion-duration) var(--motion-ease);
+      opacity:0; z-index:100; display:flex; flex-direction:column; overflow:auto; pointer-events:none;
+      color:var(--text);
+    }
+    .detail-drawer.open{ transform:translateX(0); opacity:1; pointer-events:auto; }
+
+    .drawer-header{ display:flex; gap:10px; align-items:center; justify-content:space-between; }
+    .drawer-title{ font-weight:900; font-size:20px; color:var(--text); margin:0; }
+    .drawer-sub{ color:var(--muted); font-size:13px; }
+    .drawer-body{ flex:1; overflow:auto; padding-top:8px; }
+    .drawer-actions{ display:flex; gap:8px; align-items:center; margin-top:10px; }
+
+    .plain-solution{ background:transparent; color:var(--text); font-size:15px; line-height:1.7; user-select:text; position:relative; padding-right:10px; }
+    .plain-solution h2{ margin:0 0 8px 0; font-size:18px; font-weight:800; color:var(--text); }
+    .plain-solution p{ margin:8px 0; color:var(--text); }
+    .plain-solution ol{ margin:8px 0 18px 18px; color:var(--text); }
+    .plain-solution li{ margin:6px 0; }
+
+    .notice {
+      margin: 8px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight:600;
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+    }
+    .notice.info { border:1px solid rgba(255,255,255,0.04); }
+    .notice.error { border:1px solid rgba(255,0,0,0.25); color:#ffdddd; background: rgba(255,0,0,0.06); }
+
+    button:focus, input:focus, textarea:focus, .card:focus { outline: 3px solid rgba(191,164,138,0.12); outline-offset:3px; }
+
+    .credit{ position:fixed; left:12px; bottom:12px; color:var(--muted); font-size:12px; z-index:200; text-align:left; }
+    .credit .name{ color:var(--text); font-weight:700; display:block; margin-top:4px; }
+
+    @media (max-width:920px){
+      .sub-panel { width: calc(100% - 48px); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap:14px; top: 40%; }
+      .main-icon { width: 130px; height:130px; font-size:20px; }
+      .sub-item .icon { width:96px; height:96px; }
+      .site-title { top:12px; right:12px; font-size:16px; }
+      .drawer-title{ font-size:16px; }
+      #subBackBtn { bottom: 14px; padding:8px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="content-wrap" aria-hidden="false">
+    <header>
+      <div class="brand">
+        <div class="site-title" aria-label="Merchant KB">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9 2c.55 0 1 .45 1 1v7.59l1.3-1.3a1 1 0 1 1 1.41 1.42L11 13.41V22a1 1 0 1 1-2 0V13.41L5.29 8.7A1 1 0 0 1 6.7 7.29L8 8.59V3c0-.55.45-1 1-1z" fill="var(--logo-text)"/>
+            <path d="M17 3h1a1 1 0 0 1 1 1v11.59l1.3-1.3a1 1 0 0 1 1.41 1.42L19.41 22 18 20.59V5h-1a1 1 0 0 1 0-2z" fill="var(--logo-text)"/>
+          </svg>
+          <span class="site-name">Merchant KB</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" role="region" aria-label="Main categories"></section>
+      <section id="panels" class="panel" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div class="main-icons" role="tablist" aria-label="Primary categories" aria-hidden="false">
+    <div class="main-item">
+      <button class="main-icon" id="main-non" data-cat="non" aria-pressed="false" aria-label="Non-order" title="Non-order">
+        <span aria-hidden="true">KB</span>
+      </button>
+      <div class="main-label">Non-order</div>
+    </div>
+
+    <div class="main-item">
+      <button class="main-icon" id="main-order" data-cat="order" aria-pressed="false" aria-label="Orders" title="Orders">
+        <span aria-hidden="true">KB</span>
+      </button>
+      <div class="main-label">Order</div>
+    </div>
+
+    <div class="main-item">
+      <button class="main-icon" id="main-apologize" data-cat="scripts" aria-pressed="false" aria-label="Scripts" title="Scripts">
+        <span aria-hidden="true">KB</span>
+      </button>
+      <div class="main-label">Scripts</div>
+    </div>
+  </div>
+
+  <div id="drawerOverlay" class="drawer-overlay" aria-hidden="true"></div>
+
+  <button id="subBackBtn" aria-hidden="true">Back</button>
+
+  <aside id="detailDrawer" class="detail-drawer" role="dialog" aria-modal="false" aria-labelledby="drawerTitle" aria-describedby="drawerBody" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3 id="drawerTitle" class="drawer-title">Title</h3>
+        <div id="drawerSub" class="drawer-sub">Category — details</div>
+      </div>
+      <button id="closeDrawer" class="sub-back" aria-label="Close" aria-controls="detailDrawer">Back</button>
+    </div>
+
+    <div id="drawerBody" class="drawer-body" tabindex="0" aria-live="polite"></div>
+    <div id="drawerActions" class="drawer-actions"></div>
+  </aside>
+
+  <div class="credit" aria-hidden="true">
+    Made by
+    <span class="name">Loai Alkharabsheh</span>
+  </div>
+
+  <script>
+    // Structured data: items have ids that map to approvedSteps keys
+    const nonOrderItems = [
+      { id: 1, label: "Account registration" },
+      { id: 2, label: "Account deletion" },
+      { id: 3, label: "Qualification materials for restaurant onboarding" },
+      { id: 4, label: "Expedite onboarding review" },
+      { id: 5, label: "Abnormal login" },
+      { id: 6, label: "Restaurant information modification" },
+      { id: 7, label: "Menu modification" },
+      { id: 8, label: "Marketing campaign inquiry" },
+      { id: 9, label: "Material purchase" },
+      { id: 10, label: "Request bills" },
+      { id: 11, label: "Settlement/withdrawal issues" },
+      { id: 12, label: "Billing issues" },
+      { id: 13, label: "Link/verify bank cards" },
+      { id: 14, label: "Inquiry about system operations (PC/APP/POS)" },
+      { id: 15, label: "Hardware setting (POS/Printer)" },
+      { id: 16, label: "BD non-compliant behaviours" },
+      { id: 17, label: "Courier's attitude issues" }
+    ];
+    const orderItems = [
+      { id: 1, label: "Order cancellation inquiry" },
+      { id: 2, label: "Item sold out/out of stock" },
+      { id: 3, label: "The restaurant is closed" },
+      { id: 4, label: "The restaurant is busy and can't accept orders" },
+      { id: 5, label: "No couriers accept the order" },
+      { id: 6, label: "Courier pick-up is too slow" },
+      { id: 7, label: "Food too large/heavy" },
+      { id: 8, label: "Packaging damaged during delivery" },
+      { id: 9, label: "Inquiry about automatic refunds by Keeta" },
+      { id: 10, label: "Inquiry about order refund result" },
+      { id: 11, label: "Inquiry about order refund status" },
+      { id: 12, label: "Unsatisfied with the policies/result of the dispute" },
+      { id: 13, label: "Issues regarding order acceptance system – order not found" },
+      { id: 14, label: "Picked up the wrong order" }
+    ];
+
+    // Approved procedures keyed by category and id
+    const approvedSteps = {
+      non: {
+        1: { title: "Account registration", steps: ["Verify the user's identity with required official documents according to onboarding policy.","Confirm contact details (phone/email) and ownership.","If documents are missing, notify the merchant with exact missing items and a deadline.","Complete registration and send automated confirmation using template REG-OK-01."] },
+        2: { title: "Account deletion", steps: ["Confirm deletion request originates from the verified account owner.","Check for outstanding settlements; if present, escalate to Finance with a reference.","Apply data retention and deletion rules, and record a deletion token.","Notify the merchant using standard deletion confirmation template."] }
+      },
+      order: {
+        1: { title: "Order cancellation inquiry", steps: ["Check the order status in the Order Management System (OMS).","If cancellation requested before preparation, issue full refund and inform the customer.","If the restaurant already prepared the order, follow compensation policy COMP-02 and advise merchant.","Log the action with a cancellation reference and close the inquiry."] },
+        2: { title: "Item sold out / out of stock", steps: ["Verify real-time inventory via POS integration or contact the restaurant.","Mark the item unavailable on the menu immediately when confirmed.","Offer alternatives or refund to the customer if necessary.","Provide guidance to the restaurant on inventory settings."] },
+        9: { title: "Inquiry about automatic refunds by Keeta", steps: ["Check the refund logs for the order ID and reason code.","If a refund was executed, provide merchant with transaction ID and timestamp.","If the refund was incorrect, open a remediation ticket to Finance with AUTO-REFUND-REV reference.","Confirm remediation and close the ticket."] }
+      }
+    };
+
+    // Elements
+    const mainNon = document.getElementById('main-non');
+    const mainOrder = document.getElementById('main-order');
+    const mainApologize = document.getElementById('main-apologize');
+    const mainIconsContainer = document.querySelector('.main-icons');
+    const overlay = document.getElementById('drawerOverlay');
+
+    const detailDrawer = document.getElementById('detailDrawer');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerSub = document.getElementById('drawerSub');
+    const drawerBody = document.getElementById('drawerBody');
+    const drawerActions = document.getElementById('drawerActions');
+    const closeDrawer = document.getElementById('closeDrawer');
+
+    const subBackBtn = document.getElementById('subBackBtn');
+    const contentWrap = document.querySelector('.content-wrap');
+
+    // helpers
+    function getFocusable(container) {
+      if(!container) return [];
+      return Array.from(container.querySelectorAll('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'))
+        .filter(el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length));
+    }
+
+    function safeFocus(el){
+      try{ if(el && typeof el.focus === 'function') el.focus(); }catch(e){}
+    }
+
+    // dblclick copy for drawer content (enabled for all solution pages)
+    let drawerDblHandler = null;
+    function enableDblCopyInDrawer() {
+      disableDblCopyInDrawer();
+      drawerDblHandler = function(e){
+        const el = e.target.closest('.plain-solution h2, .plain-solution p, .plain-solution li, .plain-solution');
+        if(!el) return;
+        const textToCopy = el.innerText.trim();
+        if(!textToCopy) return;
+        if(navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(()=> showNotice('Copied','info')).catch(()=> fallbackCopy(textToCopy));
+        } else fallbackCopy(textToCopy);
+      };
+      drawerBody.addEventListener('dblclick', drawerDblHandler);
+    }
+    function disableDblCopyInDrawer() {
+      if(drawerDblHandler) {
+        drawerBody.removeEventListener('dblclick', drawerDblHandler);
+        drawerDblHandler = null;
+      }
+    }
+
+    function fallbackCopy(t){
+      try{
+        const ta=document.createElement('textarea');
+        ta.value=t;
+        ta.style.position='absolute';
+        ta.style.left='-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showNotice('Copied','info');
+      } catch(e) { showNotice('Copy not available','error'); }
+    }
+    function clearNotice(){ const n=document.getElementById('translationNotice'); if(n) n.remove(); }
+    function showNotice(text, type='info'){
+      clearNotice();
+      if(!text) return;
+      const n = document.createElement('div'); n.id='translationNotice'; n.className='notice '+(type==='error'?'error':'info'); n.textContent=text;
+      drawerBody.parentNode.insertBefore(n, drawerBody);
+      setTimeout(()=> { if(n) n.remove(); }, 1200);
+    }
+
+    // sort by word count ascending
+    function sortByWordCountAsc(arr){
+      return arr.slice().sort((a,b)=>{
+        const wa = a.label ? a.label.trim().split(/\s+/).length : 0;
+        const wb = b.label ? b.label.trim().split(/\s+/).length : 0;
+        if(wa === wb) return (a.label || '').localeCompare(b.label || '');
+        return wa - wb;
+      });
+    }
+
+    // Sub-panel management
+    let subPanel = null;
+    function createSubPanel(items, opts = {}) {
+      const sorted = sortByWordCountAsc(items);
+
+      if(subPanel && subPanel.parentNode) subPanel.parentNode.removeChild(subPanel);
+      subPanel = document.createElement('div');
+      subPanel.className = 'sub-panel';
+      subPanel.setAttribute('role','region');
+      subPanel.setAttribute('aria-label', opts.label || 'Sub items');
+
+      const itemWidth = 160;
+      const gap = 18;
+      const maxAvailable = Math.min(1100, window.innerWidth - 80);
+      const cols = Math.max(1, Math.min(sorted.length, Math.floor((maxAvailable + gap) / (itemWidth + gap))));
+      const gridWidth = cols * itemWidth + (cols - 1) * gap;
+      subPanel.style.width = `${Math.min(gridWidth, maxAvailable)}px`;
+      subPanel.style.gridTemplateColumns = `repeat(${cols}, ${itemWidth}px)`;
+
+      const totalRows = Math.ceil(sorted.length / cols);
+
+      const viewportH = window.innerHeight;
+      let initialTy = Math.max(24, Math.round(viewportH * 0.06));
+      if(window.innerWidth < 760) initialTy = Math.max(18, Math.round(viewportH * 0.05));
+
+      sorted.forEach((item, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'sub-item';
+        btn.type = 'button';
+        btn.setAttribute('aria-label', item.label);
+
+        const iconDiv = document.createElement('div'); iconDiv.className = 'icon';
+        const kb = document.createElement('div'); kb.className = 'kb'; kb.textContent = 'KB';
+        iconDiv.appendChild(kb);
+
+        const label = document.createElement('div'); label.className = 'sub-label'; label.textContent = item.label;
+        btn.appendChild(iconDiv);
+        btn.appendChild(label);
+
+        btn.addEventListener('click', () => openDetailDrawer(opts.cat || 'non', item.id, item.label));
+
+        const row = Math.floor(i / cols);
+        const invertedRow = (totalRows - 1) - row;
+        const col = i % cols;
+        const delay = (invertedRow * 70) + (col * 18);
+        btn.style.transitionDelay = `${delay}ms`;
+
+        btn.style.setProperty('--ty', `${initialTy}px`);
+        btn.style.setProperty('--tx', '0px');
+
+        subPanel.appendChild(btn);
+      });
+
+      document.body.appendChild(subPanel);
+
+      subBackBtn.style.display = 'block';
+      subBackBtn.setAttribute('aria-hidden', 'false');
+      subBackBtn.onclick = removeSubPanel;
+
+      requestAnimationFrame(() => {
+        subPanel.classList.add('show');
+        const itemsEls = Array.from(subPanel.querySelectorAll('.sub-item'));
+        itemsEls.forEach((el, idx) => setTimeout(()=> el.classList.add('show'), 6 + (idx * 6)));
+      });
+
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden','false');
+
+      collapseMainIcons();
+
+      const focusables = getFocusable(subPanel);
+      if(focusables.length) safeFocus(focusables[0]);
+    }
+
+    function removeSubPanel() {
+      if(!subPanel) return;
+      const itemsEls = Array.from(subPanel.querySelectorAll('.sub-item'));
+      itemsEls.forEach((el,i) => {
+        el.style.transitionDelay = `${i * 12}ms`;
+        el.classList.remove('show');
+      });
+      subPanel.classList.remove('show');
+
+      subBackBtn.style.display = 'none';
+      subBackBtn.setAttribute('aria-hidden', 'true');
+
+      if(!detailDrawer.classList.contains('open')) {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden','true');
+      }
+
+      setTimeout(()=>{
+        if(subPanel && subPanel.parentNode) subPanel.parentNode.removeChild(subPanel);
+        subPanel = null;
+      }, 300 + (itemsEls.length * 12));
+
+      restoreMainIcons();
+
+      if(contentWrap) contentWrap.removeAttribute('aria-hidden');
+    }
+
+    function collapseMainIcons() {
+      if(!mainIconsContainer) return;
+      mainIconsContainer.classList.add('collapsing');
+      mainIconsContainer.setAttribute('aria-hidden', 'true');
+      const mains = Array.from(mainIconsContainer.querySelectorAll('.main-icon'));
+      mains.forEach((el,i) => {
+        el.setAttribute('disabled', 'true');
+        el.style.transitionDelay = `${i * 40}ms`;
+      });
+      const totalDelay = 260 + (mains.length * 40);
+      setTimeout(()=> { if(mainIconsContainer) mainIconsContainer.style.display = 'none'; }, totalDelay);
+    }
+    function restoreMainIcons() {
+      if(!mainIconsContainer) return;
+      mainIconsContainer.style.display = '';
+      mainIconsContainer.removeAttribute('aria-hidden');
+      const mains = Array.from(mainIconsContainer.querySelectorAll('.main-icon'));
+      mains.forEach((el) => el.removeAttribute('disabled'));
+      void mainIconsContainer.offsetWidth;
+      setTimeout(()=> mainIconsContainer.classList.remove('collapsing'), 12);
+    }
+
+    // Move sub-panel left of drawer to keep it visible
+    function moveSubPanelLeftOfDrawer() {
+      if(!subPanel) return;
+      if(!detailDrawer) return;
+      const drawerRect = detailDrawer.getBoundingClientRect();
+      const subRect = subPanel.getBoundingClientRect();
+      const margin = 22;
+      const desiredRight = drawerRect.left - margin;
+      const desiredCenterX = desiredRight - (subRect.width / 2);
+      const currentCenterX = window.innerWidth / 2;
+      let shift = Math.max(0, currentCenterX - desiredCenterX);
+      subPanel.style.transition = `transform var(--motion-duration) var(--motion-ease)`;
+      subPanel.style.transform = `translate(calc(-50% - ${shift}px), -50%)`;
+      subPanel.style.opacity = '0.98';
+    }
+    function resetSubPanelPosition() {
+      if(!subPanel) return;
+      subPanel.style.transition = `transform var(--motion-duration) var(--motion-ease)`;
+      subPanel.style.transform = `translate(-50%,-50%)`;
+      subPanel.style.opacity = '1';
+    }
+
+    // Drawer behavior
+    let lastFocusedBeforeDrawer = null;
+    function openDetailDrawer(cat, id, title){
+      drawerTitle.textContent = title;
+      drawerSub.textContent = (cat === 'order') ? 'Order Issues' : (cat === 'non') ? 'Non-order issue' : 'Scripts';
+      drawerBody.innerHTML = ''; drawerActions.innerHTML = ''; clearNotice();
+
+      const data = (approvedSteps[cat] && approvedSteps[cat][id]) ? approvedSteps[cat][id] : null;
+      const article = document.createElement('article'); article.className = 'plain-solution';
+      const h2 = document.createElement('h2'); h2.textContent = data ? data.title : title; article.appendChild(h2);
+
+      if(!data){
+        const p = document.createElement('p'); p.textContent = 'This item has no defined approved procedure. Please contact operations.'; article.appendChild(p);
+      } else {
+        const ol = document.createElement('ol');
+        data.steps.forEach((s)=> {
+          const li = document.createElement('li'); li.textContent = s; ol.appendChild(li);
+        });
+        article.appendChild(ol);
+      }
+
+      drawerBody.appendChild(article);
+
+      // manage focus
+      if(!detailDrawer.classList.contains('open')) lastFocusedBeforeDrawer = document.activeElement;
+      detailDrawer.classList.add('open'); detailDrawer.setAttribute('aria-hidden','false');
+      detailDrawer.setAttribute('aria-modal','true');
+      document.body.classList.add('drawer-open');
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden','false');
+
+      // enable dblcopy for any drawer content
+      enableDblCopyInDrawer();
+
+      // make main content inert-like
+      if(contentWrap) contentWrap.setAttribute('aria-hidden', 'true');
+
+      if(subPanel) {
+        setTimeout(()=> moveSubPanelLeftOfDrawer(), 180);
+      }
+
+      setTimeout(()=> {
+        const first = detailDrawer.querySelector('button:not([disabled]), [href], input, textarea, [tabindex]:not([tabindex="-1"])');
+        if(first) safeFocus(first); else safeFocus(drawerBody);
+      }, 160);
+    }
+
+    function closeDetailDrawer(){
+      detailDrawer.classList.remove('open');
+      detailDrawer.setAttribute('aria-hidden','true');
+      detailDrawer.removeAttribute('aria-modal');
+      clearNotice();
+      document.body.classList.remove('drawer-open');
+
+      // disable dblcopy
+      disableDblCopyInDrawer();
+
+      try{ if(lastFocusedBeforeDrawer && typeof lastFocusedBeforeDrawer.focus === 'function') lastFocusedBeforeDrawer.focus(); }catch(e){} lastFocusedBeforeDrawer=null;
+
+      if(subPanel) resetSubPanelPosition();
+      else {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden','true');
+      }
+
+      // restore content
+      if(contentWrap) contentWrap.removeAttribute('aria-hidden');
+    }
+
+    // Open "Scripts" templates page (replaced apologize)
+    function openApologizeDirect() {
+      const sections = [
+        {
+          id: 'greeting',
+          title: '1 - Greeting',
+          lines: [
+            "Hi, loai with you from keeta customer service",
+            "اهلا , لؤي معك من خدمة عملاء كيتا",
+            "وعليكم السلام , لؤي معك من خدمة عملاء كيتا"
+          ]
+        },
+        {
+          id: 'confirm',
+          title: '2 - Confirm',
+          lines: [
+            "I'm truly sorry for any inconvenience this may have caused. Your experience matters, and I want to make things right. Can you confirm if you're inquiring about the( 0000) order from restaurant ( 0000)?",
+            "اسف جدًا على أي إزعاج صار معك. يهمنا تجربتك ونحن هنا لمساعدتك . ممكن تأكد لنا إذا كنت تستفسر عن الطلب رقم (0000) من مطعم (000) ؟"
+          ]
+        },
+        {
+          id: 'thanks',
+          title: '3 - Thanks',
+          lines: [
+            "Thank you for your patience and understanding",
+            "شكرًا لصبرك وتفهمك"
+          ]
+        },
+        {
+          id: 'anything',
+          title: '4 - Anything else',
+          lines: [
+            "It was a pleasure assisting you today. May God bless you with great health and wellness, Is there anything else I can help you with?",
+            "كان من الجميل مساعدتك اليوم الله يعطيك الف عافيه وصحة هل اتشرف بمساعدتك في أي شيء آخر ؟"
+          ]
+        },
+        {
+          id: 'ending',
+          title: '5 - Ending',
+          lines: [
+            "It was my pleasure assisting you today. You will receive a notification to rate this conversation after the chat ends. Your feedback is very important to improve our services.",
+            "⭐ ⭐ ⭐ ⭐ ⭐ Very satisfied",
+            "⭐ ⭐ ⭐ ⭐ Satisfied",
+            "⭐ ⭐ ⭐ Neutral",
+            "⭐ ⭐ Unsatisfied",
+            "⭐ Very unsatisfied",
+            "Thank you for contacting Keeta.",
+            "تشرفت بمساعدتك اليوم، سيظهر لك اشعار لتقييم المحادثة بيننا رأيك يهمنا لتحسين خدمتنا أكثر، وأتمنى لك يوم سعيد",
+            "⭐ ⭐ ⭐ ⭐ ⭐ راضٍ جدًا",
+            "⭐ ⭐ ⭐ ⭐ راضٍ",
+            "⭐ ⭐ ⭐ محايد",
+            "⭐ ⭐ غير راضٍ",
+            "⭐ غير راضٍ إطلاقً",
+            "اشكرًا لتواصلك مع كيتا."
+          ]
+        }
+      ];
+
+      drawerTitle.textContent = 'Scripts';
+      drawerSub.textContent = 'Scripts — Templates';
+      drawerBody.innerHTML = '';
+      drawerActions.innerHTML = '';
+
+      sections.forEach(sec => {
+        const article = document.createElement('article');
+        article.className = 'plain-solution';
+        const h = document.createElement('h2');
+        h.textContent = sec.title;
+        article.appendChild(h);
+
+        sec.lines.forEach(line => {
+          const p = document.createElement('p');
+          p.textContent = line;
+          article.appendChild(p);
+        });
+
+        drawerBody.appendChild(article);
+      });
+
+      if(!detailDrawer.classList.contains('open')) lastFocusedBeforeDrawer = document.activeElement;
+      detailDrawer.classList.add('open'); detailDrawer.setAttribute('aria-hidden','false');
+      detailDrawer.setAttribute('aria-modal','true');
+      document.body.classList.add('drawer-open');
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden','false');
+
+      // enable dblcopy for any drawer content
+      enableDblCopyInDrawer();
+
+      if(subPanel) setTimeout(()=> moveSubPanelLeftOfDrawer(), 180);
+
+      if(contentWrap) contentWrap.setAttribute('aria-hidden', 'true');
+
+      setTimeout(()=> {
+        const first = detailDrawer.querySelector('button:not([disabled]), [href], input, textarea, [tabindex]:not([tabindex="-1"])');
+        if(first) safeFocus(first); else safeFocus(drawerBody);
+      }, 160);
+    }
+
+    // Wiring events
+    mainNon.addEventListener('click', ()=> { createSubPanel(nonOrderItems, {cat:'non', label:'Non-order items'}); });
+    mainOrder.addEventListener('click', ()=> { createSubPanel(orderItems, {cat:'order', label:'Order items'}); });
+    mainApologize.addEventListener('click', ()=> openApologizeDirect());
+
+    subBackBtn.addEventListener('click', removeSubPanel);
+
+    overlay.addEventListener('click', () => {
+      if(subPanel) removeSubPanel();
+      else if(detailDrawer.classList.contains('open')) closeDetailDrawer();
+      else { overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); }
+    });
+
+    closeDrawer.addEventListener('click', ()=> closeDetailDrawer());
+
+    // Close when clicking outside drawer/subpanel/main-icons
+    document.addEventListener('click', (e) => {
+      if(!detailDrawer.classList.contains('open')) return;
+      const clickInsideDrawer = !!e.target.closest('#detailDrawer');
+      const clickInsideSubPanel = !!e.target.closest('.sub-panel');
+      const clickInsideMainIcons = !!e.target.closest('.main-icons');
+      const clickOnOverlay = !!e.target.closest('#drawerOverlay');
+      if(!clickInsideDrawer && !clickInsideSubPanel && !clickInsideMainIcons && !clickOnOverlay) {
+        closeDetailDrawer();
+      }
+    }, true);
+
+    // Keyboard trap & Escape handling
+    document.addEventListener('keydown', (e)=>{
+      if(detailDrawer.classList.contains('open')) {
+        if(e.key === 'Escape') { e.preventDefault(); closeDetailDrawer(); return; }
+        if(e.key === 'Tab') {
+          const focusables = getFocusable(detailDrawer);
+          if(focusables.length === 0) { e.preventDefault(); safeFocus(drawerBody); return; }
+          const first = focusables[0], last = focusables[focusables.length -1];
+          if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+          else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+        }
+      } else if(subPanel) {
+        if(e.key === 'Escape') { e.preventDefault(); removeSubPanel(); return; }
+        if(e.key === 'Tab') {
+          const focusables = getFocusable(subPanel);
+          if(focusables.length === 0) { e.preventDefault(); safeFocus(subPanel); return; }
+          const first = focusables[0], last = focusables[focusables.length -1];
+          if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+          else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+        }
+      }
+    }, true);
+
+    // keyboard activation for main icons
+    [mainNon, mainOrder, mainApologize].forEach(btn=>{
+      btn.addEventListener('keydown', (e)=> { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }});
+    });
+
+    // Recalculate sub-panel layout on resize
+    let resizeTimeout = null;
+    window.addEventListener('resize', () => {
+      if(!subPanel) return;
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(()=> {
+        const label = subPanel.getAttribute('aria-label') || '';
+        let cat = '';
+        if(/non/i.test(label)) cat = 'non';
+        else if(/order/i.test(label)) cat = 'order';
+        removeSubPanel();
+        setTimeout(()=> {
+          if(cat === 'non') createSubPanel(nonOrderItems, {cat:'non', label:'Non-order items'});
+          else if(cat === 'order') createSubPanel(orderItems, {cat:'order', label:'Order items'});
+        }, 260);
+      }, 180);
+    });
+
+    // cleanup
+    window.addEventListener('beforeunload', ()=> { disableDblCopyInDrawer(); });
+
+    // Expose some functions for debugging
+    window.__kb = { openDetailDrawer, closeDetailDrawer, createSubPanel, removeSubPanel };
+  </script>
+</body>
+</html>
